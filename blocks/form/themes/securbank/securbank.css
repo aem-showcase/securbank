@@ -35,7 +35,7 @@
     --form-background-color: transparent;
 }
 
-main .form-container {
+.form-container {
     padding: 0px;
     background-color: transparent;
 }
@@ -43,7 +43,7 @@ main .form-container {
 /* ------------------------------------------------------------------
    2. FORM CONTAINER
    ------------------------------------------------------------------ */
-main .form.securbank form {
+.form.securbank form {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #fff;
   border-radius: 16px;
@@ -55,9 +55,9 @@ main .form.securbank form {
 /* ------------------------------------------------------------------
    3. INPUTS
    ------------------------------------------------------------------ */
-main .form.securbank input,
-main .form.securbank textarea,
-main .form.securbank select {
+.form.securbank input,
+.form.securbank textarea,
+.form.securbank select {
   border-radius: 8px;
   border-color: #d1d5db;
   height: 44px;
@@ -66,20 +66,20 @@ main .form.securbank select {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-main .form.securbank input:focus,
-main .form.securbank textarea:focus,
-main .form.securbank select:focus {
+.form.securbank input:focus,
+.form.securbank textarea:focus,
+.form.securbank select:focus {
   outline: none;
   border-color: #0d9488;
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
 }
 
-main .form.securbank input:hover,
-main .form.securbank select:hover {
+.form.securbank input:hover,
+.form.securbank select:hover {
   border-color: #9ca3af;
 }
 
-main .form.securbank textarea {
+.form.securbank textarea {
   height: auto;
   border-radius: 8px;
 }
@@ -87,9 +87,9 @@ main .form.securbank textarea {
 /* ------------------------------------------------------------------
    4. LABELS
    ------------------------------------------------------------------ */
-main .form.securbank label,
-main .form.securbank fieldset.checkbox-group-wrapper legend,
-main .form.securbank fieldset.radio-group-wrapper legend {
+.form.securbank label,
+.form.securbank fieldset.checkbox-group-wrapper legend,
+.form.securbank fieldset.radio-group-wrapper legend {
   font-size: 0.875rem;
   font-weight: 500;
   color: #374151;
@@ -99,7 +99,7 @@ main .form.securbank fieldset.radio-group-wrapper legend {
 /* ------------------------------------------------------------------
    5. BUTTON — Continue / Submit
    ------------------------------------------------------------------ */
-main .form.securbank button {
+.form.securbank button {
   background: #134e4a;
   color: #fff;
   border-radius: 8px;
@@ -110,12 +110,12 @@ main .form.securbank button {
   border: none;
 }
 
-main .form.securbank button:hover {
+.form.securbank button:hover {
   background: #0f766e;
 }
 
 /* NPS rating buttons must not inherit the global submit-button style */
-main .form.securbank .nps-btn {
+.form.securbank .nps-btn {
   background: #fff;
   color: #374151;
   border-radius: 0;
@@ -127,34 +127,34 @@ main .form.securbank .nps-btn {
   transition: background 0.15s, color 0.15s;
 }
 
-main .form.securbank .nps-btn:last-child {
+.form.securbank .nps-btn:last-child {
   border-right: 1px solid #d1d5db;
 }
 
-main .form.securbank .nps-btn:hover:not(:disabled) {
+.form.securbank .nps-btn:hover:not(:disabled) {
   background: #f3f4f6;
   color: #111827;
 }
 
-main .form.securbank .nps-btn.zone-low.selected {
+.form.securbank .nps-btn.zone-low.selected {
   background: #ef4444;
   color: #fff;
   border-color: #ef4444;
 }
 
-main .form.securbank .nps-btn.zone-mid.selected {
+.form.securbank .nps-btn.zone-mid.selected {
   background: #f59e0b;
   color: #fff;
   border-color: #f59e0b;
 }
 
-main .form.securbank .nps-btn.zone-high.selected {
+.form.securbank .nps-btn.zone-high.selected {
   background: #22c55e;
   color: #fff;
   border-color: #22c55e;
 }
 
-main .form.securbank .button-wrapper button:hover {
+.form.securbank .button-wrapper button:hover {
   border: 2px solid #0f766e;
   color: #0f766e;
   background: transparent;
@@ -165,7 +165,7 @@ main .form.securbank .button-wrapper button:hover {
    ------------------------------------------------------------------ */
 
 /* Container */
-main .form.securbank .wizard-menu-items {
+.form.securbank .wizard-menu-items {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,7 +176,7 @@ main .form.securbank .wizard-menu-items {
 }
 
 /* Each step: number circle + label side by side */
-main .form.securbank .wizard-menu-item {
+.form.securbank .wizard-menu-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -187,7 +187,7 @@ main .form.securbank .wizard-menu-item {
 }
 
 /* Overriding base counter circle */
-main .form.securbank .wizard-menu-item::before {
+.form.securbank .wizard-menu-item::before {
   width: 40px;
   height: 40px;
   border: 2px solid #d1d5db;
@@ -205,11 +205,11 @@ main .form.securbank .wizard-menu-item::before {
 }
 
 /* Connector line between steps */
-main .form.securbank .wizard-menu-item + .wizard-menu-item {
+.form.securbank .wizard-menu-item + .wizard-menu-item {
   margin-left: 8px;
 }
 
-main .form.securbank .wizard-menu-item + .wizard-menu-item::after {
+.form.securbank .wizard-menu-item + .wizard-menu-item::after {
   content: '';
   display: block;
   width: 24px;
@@ -221,12 +221,12 @@ main .form.securbank .wizard-menu-item + .wizard-menu-item::after {
 }
 
 /* Active step */
-main .form.securbank .wizard-menu-active-item {
+.form.securbank .wizard-menu-active-item {
   color: #0d9488;
   font-weight: 600;
 }
 
-main .form.securbank .wizard-menu-active-item::before {
+.form.securbank .wizard-menu-active-item::before {
   background: #0d9488;
   border-color: #0d9488;
   color: #fff;
@@ -235,7 +235,7 @@ main .form.securbank .wizard-menu-active-item::before {
 /* ------------------------------------------------------------------
    7. WIZARD STEP PANEL — title + description
    ------------------------------------------------------------------ */
-main .form.securbank .wizard > .current-wizard-step > legend {
+.form.securbank .wizard > .current-wizard-step > legend {
   display: block;
   font-size: 1.25rem;
   font-weight: 700;
@@ -248,22 +248,22 @@ main .form.securbank .wizard > .current-wizard-step > legend {
 /* ------------------------------------------------------------------
    8. FIELD WRAPPERS — tighten vertical spacing
    ------------------------------------------------------------------ */
-main .form.securbank form p,
-main .form.securbank form .field-wrapper {
+.form.securbank form p,
+.form.securbank form .field-wrapper {
   margin: 0;
 }
 
 /* ------------------------------------------------------------------
    9. REQUIRED ASTERISK — use teal instead of base red
    ------------------------------------------------------------------ */
-main .form.securbank [data-required="true"] > label::after {
+.form.securbank [data-required="true"] > label::after {
   color: #ef4444;
 }
 
 /* ------------------------------------------------------------------
    10. WIZARD BUTTON WRAPPER
    ------------------------------------------------------------------ */
-main .form.securbank .wizard-button-wrapper {
+.form.securbank .wizard-button-wrapper {
   justify-content: flex-start;
   margin-top: 32px;
   padding-top: 24px;
@@ -278,10 +278,10 @@ main .form.securbank .wizard-button-wrapper {
    ------------------------------------------------------------------ */
 
 /* Muted caption label — .field-wrapper that contains a readonly or disabled input */
-main .form.securbank .field-wrapper:has(input[readonly]) > label,
-main .form.securbank .field-wrapper:has(textarea[readonly]) > label,
-main .form.securbank .field-wrapper:has(input[disabled]) > label,
-main .form.securbank .field-wrapper:has(textarea[disabled]) > label {
+.form.securbank .field-wrapper:has(input[readonly]) > label,
+.form.securbank .field-wrapper:has(textarea[readonly]) > label,
+.form.securbank .field-wrapper:has(input[disabled]) > label,
+.form.securbank .field-wrapper:has(textarea[disabled]) > label {
   font-size: 0.75rem;
   font-weight: 400;
   color: #9ca3af;
@@ -289,10 +289,10 @@ main .form.securbank .field-wrapper:has(textarea[disabled]) > label {
 }
 
 /* Strip all input chrome; render value as bold display text */
-main .form.securbank input[readonly],
-main .form.securbank textarea[readonly],
-main .form.securbank input[disabled],
-main .form.securbank textarea[disabled] {
+.form.securbank input[readonly],
+.form.securbank textarea[readonly],
+.form.securbank input[disabled],
+.form.securbank textarea[disabled] {
   border: none;
   background: transparent;
   box-shadow: none;
@@ -308,10 +308,10 @@ main .form.securbank textarea[disabled] {
 }
 
 /* Suppress focus ring on readonly/disabled inputs */
-main .form.securbank input[readonly]:focus,
-main .form.securbank textarea[readonly]:focus,
-main .form.securbank input[disabled]:focus,
-main .form.securbank textarea[disabled]:focus {
+.form.securbank input[readonly]:focus,
+.form.securbank textarea[readonly]:focus,
+.form.securbank input[disabled]:focus,
+.form.securbank textarea[disabled]:focus {
   outline: none;
   border: none;
   box-shadow: none;
@@ -321,12 +321,12 @@ main .form.securbank textarea[disabled]:focus {
    12. RESPONSIVE
    ------------------------------------------------------------------ */
 @media (width <= 599px) {
-  main .form.securbank form {
+  .form.securbank form {
     padding: 20px 16px;
     border-radius: 12px;
   }
 
-  main .form.securbank .wizard-menu-item + .wizard-menu-item::after {
+  .form.securbank .wizard-menu-item + .wizard-menu-item::after {
     width: 20px;
   }
 }

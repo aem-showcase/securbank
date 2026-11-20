@@ -10,10 +10,10 @@
 
 /*
  * Override base form.css rules that apply to all .radio-wrapper elements.
- * Base rule: main .form form .radio-wrapper { display: flex; flex-wrap: wrap; align-items: center }
+ * Base rule: .form form .radio-wrapper { display: flex; flex-wrap: wrap; align-items: center }
  * → specificity (0,2,2). We use (0,3,1) below to win.
  */
-main .form .card .radio-wrapper {
+.form .card .radio-wrapper {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -30,21 +30,21 @@ main .form .card .radio-wrapper {
   min-width: 0;
 }
 
-main .form .card .radio-wrapper:hover {
+.form .card .radio-wrapper:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Selected card */
-main .form .card .radio-wrapper:has(input:checked) {
+.form .card .radio-wrapper:has(input:checked) {
   border-color: #0ea5e9;
   box-shadow: 0 0 0 1px #0ea5e9, 0 4px 12px rgba(14, 165, 233, 0.15);
 }
 
 /*
- * Override base: main .form input[type='radio'] { position: static }
+ * Override base: .form input[type='radio'] { position: static }
  * → specificity (0,2,2). We use (0,4,2) below to win.
  */
-main .form .card .radio-wrapper input[type="radio"] {
+.form .card .radio-wrapper input[type="radio"] {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -56,10 +56,10 @@ main .form .card .radio-wrapper input[type="radio"] {
 }
 
 /*
- * Override base: main .form .radio-wrapper label { flex-basis: calc(100% - 24px) }
+ * Override base: .form .radio-wrapper label { flex-basis: calc(100% - 24px) }
  * → specificity (0,2,2). We use (0,3,2) below to win.
  */
-main .form .card .radio-wrapper label {
+.form .card .radio-wrapper label {
   font-weight: 600;
   font-size: 0.95rem;
   color: #111827;

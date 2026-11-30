@@ -35,6 +35,71 @@ import { createOptimizedPicture } from '../../../scripts/aem.js';
 const formSubscriptions = {};
 const formModels = {};
 const renderPromises = {};
+const webMcpRegistrations = new Map();
+const webMcpLifecycleWindows = new WeakSet();
+
+function withWebMcpDefault(formDef) {
+  return {
+    ...formDef,
+    properties: { 'fd:webMcpEnabled': true, ...formDef.properties },
+  };
+}
+
+function clearWebMcpRegistration(htmlForm) {
+  const registration = webMcpRegistrations.get(htmlForm);
+  registration?.unregister?.();
+  webMcpRegistrations.delete(htmlForm);
+}
+
+async function registerWebMcp(htmlForm, registration) {
+  if (!registration.form || registration.suspended) return;
+  try {
+    const { registerFormWebMCP } = await import('./model/afb-webmcp.js');
+    // Replacement, removal or navigation can finish while the adapter loads.
+    if (webMcpRegistrations.get(htmlForm) !== registration
+      || registration.suspended || registration.unregister) return;
+    registration.unregister = registerFormWebMCP(registration.form, registration.options);
+  } catch (e) {
+    console.error('Unable to register Adaptive Forms WebMCP tools:', e);
+  }
+}
+
+function observeWebMcpLifecycle() {
+  if (webMcpLifecycleWindows.has(window)) return;
+  webMcpLifecycleWindows.add(window);
+  window.addEventListener('pagehide', (event) => {
+    webMcpRegistrations.forEach((registration, htmlForm) => {
+      registration.unregister?.();
+      registration.unregister = undefined;
+      registration.suspended = true;
+      if (!event.persisted) webMcpRegistrations.delete(htmlForm);
+    });
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    webMcpRegistrations.forEach((registration, htmlForm) => {
+      if (!registration.suspended) return;
+      if (!htmlForm.isConnected) {
+        clearWebMcpRegistration(htmlForm);
+        return;
+      }
+      registration.suspended = false;
+      registerWebMcp(htmlForm, registration);
+    });
+  });
+  if (typeof window.MutationObserver === 'function') {
+    const observer = new window.MutationObserver((mutations) => {
+      webMcpRegistrations.forEach((registration, htmlForm) => {
+        if (!htmlForm.isConnected && mutations.some((mutation) => (
+          Array.from(mutation.removedNodes).some((node) => node.contains(htmlForm))
+        ))) {
+          clearWebMcpRegistration(htmlForm);
+        }
+      });
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  }
+}
 
 function disableElement(el, value) {
   el.toggleAttribute('disabled', value === true);
@@ -390,8 +455,20 @@ function applyFieldChangeToFormModel(form, payload, onlyNotifyView = false) {
 }
 
 export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRendition, data) {
-  const ruleEngine = await import('./model/afb-runtime.js');
-  const form = ruleEngine.restoreFormInstance(formDef, data, { logLevel: LOG_LEVEL });
+  htmlForm.dataset.rulesInitialized = true;
+  clearWebMcpRegistration(htmlForm);
+  observeWebMcpLifecycle();
+  // Reserve ownership before yielding so removal/navigation can cancel restoration.
+  const registration = { suspended: false };
+  webMcpRegistrations.set(htmlForm, registration);
+  const ruleEngine = await import('./model/afb-runtime.js').catch((error) => {
+    if (webMcpRegistrations.get(htmlForm) === registration) clearWebMcpRegistration(htmlForm);
+    throw error;
+  });
+  if (webMcpRegistrations.get(htmlForm) !== registration) return;
+  const form = ruleEngine.restoreFormInstance(withWebMcpDefault(formDef), data, {
+    logLevel: LOG_LEVEL,
+  });
   window.myForm = form;
   formModels[htmlForm.dataset?.id] = form;
   const subscriptions = formSubscriptions[htmlForm.dataset?.id];
@@ -431,6 +508,19 @@ export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRenditio
     });
   }
   form.dispatch(new CustomEvent('formViewInitialized'));
+  if (!form.webMcpEnabled) {
+    clearWebMcpRegistration(htmlForm);
+    return;
+  }
+  registration.form = form;
+  registration.options = {
+    onFocusRequest: (fieldId) => {
+      const previous = htmlForm.ownerDocument.activeElement;
+      handleActiveChild(fieldId, htmlForm);
+      return htmlForm.ownerDocument.activeElement !== previous;
+    },
+  };
+  await registerWebMcp(htmlForm, registration);
 }
 
 async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
@@ -546,7 +636,7 @@ async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
 export async function initAdaptiveForm(formDef, createForm) {
   preloadFunctionScripts(formDef?.properties?.customFunctionsPath, window.hlx?.codeBasePath);
   await registerCustomFunctions(formDef?.properties?.customFunctionsPath || '/blocks/form/functions.js', window.hlx?.codeBasePath);
-  const response = await initializeRuleEngineWorker(formDef, createForm);
+  const response = await initializeRuleEngineWorker(withWebMcpDefault(formDef), createForm);
   return response?.form;
 }
 

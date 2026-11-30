@@ -221,6 +221,58 @@ test('navigation and removal revoke tools and persisted navigation restores them
   await expect.poll(() => page.evaluate(() => window.webMcpTools.size)).toBe(0);
 });
 
+async function restoreDuringTransition(page, transition) {
+  return page.evaluate(async (action) => {
+    // eslint-disable-next-line import/no-unresolved, import/no-absolute-path
+    const { loadRuleEngine } = await import('/blocks/form/rules/index.js');
+    const form = document.createElement('form');
+    form.dataset.id = 'pending-restoration';
+    const definition = { id: 'pending-restoration', items: [] };
+    if (action !== 'detached') document.querySelector('main').append(form);
+    const loading = loadRuleEngine(definition, form, null, () => {}, null);
+    if (action === 'remove') form.remove();
+    if (action === 'navigate') {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+    }
+    if (action.startsWith('persisted')) {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+      if (action === 'persisted-early-return') {
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      }
+    }
+    let latest;
+    if (action === 'replace') {
+      latest = loadRuleEngine({ ...definition, title: 'Latest form' }, form, null, () => {}, null);
+    }
+    await loading;
+    if (latest) await latest;
+    if (action === 'detached') document.querySelector('main').append(form);
+    const beforeShow = window.webMcpTools.size;
+    if (action === 'persisted-return') {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    }
+    return beforeShow;
+  }, transition);
+}
+
+['remove', 'navigate'].forEach((transition) => {
+  test(`cancels pending restoration on ${transition}`, async ({ page }) => {
+    await restoreDuringTransition(page, transition);
+    expect(await page.evaluate(() => window.webMcpTools.size)).toBe(0);
+  });
+});
+
+['detached', 'persisted-return', 'persisted-early-return', 'replace'].forEach((transition) => {
+  test(`preserves pending restoration for ${transition}`, async ({ page }) => {
+    const beforeShow = await restoreDuringTransition(page, transition);
+    if (transition === 'persisted-return') expect(beforeShow).toBe(0);
+    await expect.poll(() => page.evaluate(() => window.webMcpTools.size)).toBe(13);
+    const summary = await page.evaluate(() => window.webMcpTools.get('get_form_summary').execute({}));
+    expect(summary.success).toBe(true);
+    if (transition === 'replace') expect(summary.title).toBe('Latest form');
+  });
+});
+
 test('authoring default is enabled in source and generated models', async () => {
   const source = JSON.parse(await fs.readFile(path.join(root, 'blocks/form/_form.json'), 'utf8'));
   const generated = JSON.parse(await fs.readFile(path.join(root, 'component-models.json'), 'utf8'));

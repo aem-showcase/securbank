@@ -52,6 +52,7 @@ function clearWebMcpRegistration(htmlForm) {
 }
 
 async function registerWebMcp(htmlForm, registration) {
+  if (!registration.form || registration.suspended) return;
   try {
     const { registerFormWebMCP } = await import('./model/afb-webmcp.js');
     // Replacement, removal or navigation can finish while the adapter loads.
@@ -455,7 +456,16 @@ function applyFieldChangeToFormModel(form, payload, onlyNotifyView = false) {
 
 export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRendition, data) {
   htmlForm.dataset.rulesInitialized = true;
-  const ruleEngine = await import('./model/afb-runtime.js');
+  clearWebMcpRegistration(htmlForm);
+  observeWebMcpLifecycle();
+  // Reserve ownership before yielding so removal/navigation can cancel restoration.
+  const registration = { suspended: false };
+  webMcpRegistrations.set(htmlForm, registration);
+  const ruleEngine = await import('./model/afb-runtime.js').catch((error) => {
+    if (webMcpRegistrations.get(htmlForm) === registration) clearWebMcpRegistration(htmlForm);
+    throw error;
+  });
+  if (webMcpRegistrations.get(htmlForm) !== registration) return;
   const form = ruleEngine.restoreFormInstance(withWebMcpDefault(formDef), data, {
     logLevel: LOG_LEVEL,
   });
@@ -498,21 +508,18 @@ export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRenditio
     });
   }
   form.dispatch(new CustomEvent('formViewInitialized'));
-  clearWebMcpRegistration(htmlForm);
-  if (!form.webMcpEnabled) return;
-  observeWebMcpLifecycle();
-  const registration = {
-    form,
-    options: {
-      onFocusRequest: (fieldId) => {
-        const previous = htmlForm.ownerDocument.activeElement;
-        handleActiveChild(fieldId, htmlForm);
-        return htmlForm.ownerDocument.activeElement !== previous;
-      },
+  if (!form.webMcpEnabled) {
+    clearWebMcpRegistration(htmlForm);
+    return;
+  }
+  registration.form = form;
+  registration.options = {
+    onFocusRequest: (fieldId) => {
+      const previous = htmlForm.ownerDocument.activeElement;
+      handleActiveChild(fieldId, htmlForm);
+      return htmlForm.ownerDocument.activeElement !== previous;
     },
-    suspended: false,
   };
-  webMcpRegistrations.set(htmlForm, registration);
   await registerWebMcp(htmlForm, registration);
 }
 

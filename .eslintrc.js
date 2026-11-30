@@ -14,6 +14,13 @@ module.exports = {
     sourceType: 'module',
     requireConfigFile: false,
   },
+  overrides: [{
+    files: ['test/**/*.js'],
+    env: { node: true },
+    rules: {
+      'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+    },
+  }],
   rules: {
     'import/extensions': ['error', { js: 'always' }], // require js file extensions in imports
     'linebreak-style': ['error', 'unix'], // enforce unix linebreaks

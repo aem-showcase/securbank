@@ -374,6 +374,14 @@
             "valueType": "string"
           },
           {
+            "component": "boolean",
+            "name": "fd:webMcpEnabled",
+            "label": "Enable AI assistant access (WebMCP)",
+            "description": "Allows supported browser AI assistants to read this form and request updates or submission. Enabled by default for SecurBank; disable to opt out.",
+            "valueType": "boolean",
+            "value": true
+          },
+          {
             "component": "multiselect",
             "name": "theme",
             "label": "Theme",

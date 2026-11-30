@@ -366,9 +366,11 @@ export async function createForm(formDef, data, source = 'aem') {
   }
   transferRepeatableDOM(form, formDef, form, formId);
 
-  if (afModule && typeof Worker === 'undefined') {
+  if (source === 'aem' && afModule && typeof Worker === 'undefined') {
     window.setTimeout(async () => {
-      afModule.loadRuleEngine(formDef, form, captcha, generateFormRendition, data);
+      if (form.dataset.rulesInitialized !== 'true') {
+        await afModule.loadRuleEngine(formDef, form, captcha, generateFormRendition, data);
+      }
     }, DELAY_MS);
   }
 
@@ -377,6 +379,16 @@ export async function createForm(formDef, data, source = 'aem') {
     const response = await createForm(formDef, undefined, currentSource);
     if (response?.form) {
       document.querySelector(`[data-action="${form?.dataset?.action}"]`)?.replaceWith(response?.form);
+      if (currentSource === 'aem' && afModule
+        && response.form.dataset.rulesInitialized !== 'true') {
+        await afModule.loadRuleEngine(
+          formDef,
+          response.form,
+          response.captcha,
+          response.generateFormRendition,
+          undefined,
+        );
+      }
     }
   });
 

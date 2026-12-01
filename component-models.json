@@ -304,60 +304,6 @@
     ]
   },
   {
-    "id": "form-chatbot",
-    "fields": [
-      {
-        "component": "select",
-        "name": "variant",
-        "label": "Variant",
-        "valueType": "string",
-        "value": "chat",
-        "options": [
-          {
-            "name": "Full",
-            "value": "full"
-          },
-          {
-            "name": "Chat",
-            "value": "chat"
-          },
-          {
-            "name": "Standalone",
-            "value": "standalone"
-          }
-        ]
-      },
-      {
-        "component": "text",
-        "multi": true,
-        "name": "formNames",
-        "label": "Form Names",
-        "valueType": "string"
-      },
-      {
-        "component": "text",
-        "multi": true,
-        "name": "forms",
-        "label": "Form URLs",
-        "valueType": "string"
-      },
-      {
-        "component": "text-input",
-        "name": "title",
-        "label": "Title",
-        "valueType": "string",
-        "value": "Ask"
-      },
-      {
-        "component": "boolean",
-        "name": "useAI",
-        "label": "Use AI",
-        "valueType": "boolean",
-        "value": true
-      }
-    ]
-  },
-  {
     "id": "form",
     "fields": [
       {
@@ -367,6 +313,12 @@
         "description": "Visit https://www.adobe.com/go/learn_aemforms_cs_properties_ext for more details.",
         "collapsible": false,
         "fields": [
+          {
+            "component": "text",
+            "name": "customFunctionsPath",
+            "label": "Form Specific Custom Functions Path",
+            "valueType": "string"
+          },
           {
             "component": "text",
             "name": "style",

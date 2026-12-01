@@ -1,6 +1,8 @@
 import { createOptimizedPicture, loadCSS } from '../../scripts/aem.js';
 import transferRepeatableDOM, { insertAddButton, insertRemoveButton } from './components/repeat/repeat.js';
-import { emailPattern, getSubmitBaseUrl, SUBMISSION_SERVICE } from './constant.js';
+import {
+  emailPattern, getSubmitBaseUrl, SUBMISSION_SERVICE, SUPPORTED_SUBMISSION_ACTION_TYPES,
+} from './constant.js';
 import GoogleReCaptcha from './integrations/recaptcha.js';
 import componentDecorator from './mappings.js';
 import { handleSubmit } from './submit.js';
@@ -333,16 +335,18 @@ async function createFormForAuthoring(formDef) {
   return form;
 }
 
-export async function createForm(formDef, data, source = 'aem') {
+export async function createForm(formDef, data, source = 'aem', {
+  initializeRules = true, useWorker = true, formId = extractIdFromUrl(formDef.action),
+} = {}) {
   const { action: formPath } = formDef;
   const form = document.createElement('form');
   form.dataset.action = formPath;
   form.dataset.source = source;
+  form.dataset.id = formId;
   form.noValidate = true;
   if (formDef.appliedCssClassNames) {
     form.className = formDef.appliedCssClassNames;
   }
-  const formId = extractIdFromUrl(formPath); // formDef.id returns $form after getState()
   await generateFormRendition(formDef, form, formId);
 
   let captcha;
@@ -366,7 +370,7 @@ export async function createForm(formDef, data, source = 'aem') {
   }
   transferRepeatableDOM(form, formDef, form, formId);
 
-  if (afModule && typeof Worker === 'undefined') {
+  if (initializeRules && afModule && (!useWorker || typeof Worker === 'undefined')) {
     window.setTimeout(async () => {
       afModule.loadRuleEngine(formDef, form, captcha, generateFormRendition, data);
     }, DELAY_MS);
@@ -374,9 +378,9 @@ export async function createForm(formDef, data, source = 'aem') {
 
   form.addEventListener('reset', async () => {
     const currentSource = form.dataset.source || 'aem';
-    const response = await createForm(formDef, undefined, currentSource);
+    const response = await createForm(formDef, undefined, currentSource, { useWorker, formId });
     if (response?.form) {
-      document.querySelector(`[data-action="${form?.dataset?.action}"]`)?.replaceWith(response?.form);
+      form.replaceWith(response.form);
     }
   });
 
@@ -524,6 +528,70 @@ function applyFormTheme(formDef, block) {
   });
 }
 
+function shouldRouteToSubmissionService(actionType) {
+  return SUPPORTED_SUBMISSION_ACTION_TYPES.includes(actionType);
+}
+
+async function setupForm(formDef, {
+  pathname, block, editMode = false, useWorker = true,
+} = {}) {
+  const submitProps = formDef?.properties?.['fd:submit'];
+  const actionType = submitProps?.actionName || formDef?.properties?.actionType;
+  if (shouldRouteToSubmissionService(actionType)) {
+    const iframePath = window.frameElement ? window.parent.location.pathname
+      : window.location.pathname;
+    formDef.action = SUBMISSION_SERVICE + btoa(pathname || iframePath);
+  } else {
+    formDef.action = getSubmitBaseUrl() + (formDef.action || '');
+  }
+
+  let def = formDef;
+  let form;
+  let afbForm;
+
+  if (isDocumentBasedForm(formDef)) {
+    def = new DocBasedFormToAF().transform(formDef, { block });
+    loadFormCustomStyles(def);
+    applyFormTheme(def, block);
+    form = (await createForm(def, null, 'sheet'))?.form;
+    const docRuleEngine = await import('./rules-doc/index.js');
+    docRuleEngine.default(def, form);
+    form.dataset.source = 'sheet';
+    form.dataset.rules = false;
+  } else {
+    loadFormCustomStyles(def);
+    applyFormTheme(def, block);
+    afModule = await import('./rules/index.js');
+    addRequestContextToForm(def);
+    if (afModule && afModule.initAdaptiveForm && !editMode) {
+      // Initialization installs the model; standalone renders and resets still install rules.
+      const renderHTMLForm = (state, data) => createForm(state, data, 'aem', {
+        initializeRules: false, useWorker, formId: def.id,
+      });
+      ({ form, afbForm } = await afModule.initAdaptiveForm(def, renderHTMLForm, useWorker));
+    } else {
+      form = await createFormForAuthoring(def);
+    }
+    form.dataset.source = 'aem';
+    form.dataset.rules = true;
+    if (def.properties?.['fd:path']) {
+      form.dataset.formpath = def.properties['fd:path'];
+    }
+  }
+
+  form.dataset.redirectUrl = def.redirectUrl || '';
+  form.dataset.thankYouMsg = def.thankYouMsg || '';
+  form.dataset.action = def.action || pathname?.split('.json')[0];
+  form.dataset.id = def.id;
+  return { form, afbForm };
+}
+
+export async function renderForm(formDef, element, { useWorker = true } = {}) {
+  const { form, afbForm } = await setupForm(formDef, { block: element, useWorker });
+  element.appendChild(form);
+  return { form, afbForm };
+}
+
 export default async function decorate(block) {
   let container = block.querySelector('a[href]');
   let formDef;
@@ -534,54 +602,15 @@ export default async function decorate(block) {
   } else {
     ({ container, formDef } = extractFormDefinition(block));
   }
-  let source = 'aem';
-  let rules = true;
   let form;
+  let afbForm;
   if (formDef) {
-    const submitProps = formDef?.properties?.['fd:submit'];
-    const actionType = submitProps?.actionName || formDef?.properties?.actionType;
-    const spreadsheetUrl = submitProps?.spreadsheet?.spreadsheetUrl
-      || formDef?.properties?.spreadsheetUrl;
-
-    if (actionType === 'spreadsheet' && spreadsheetUrl) {
-      // Check if we're in an iframe and use parent window path if available
-      const iframePath = window.frameElement ? window.parent.location.pathname
-        : window.location.pathname;
-      formDef.action = SUBMISSION_SERVICE + btoa(pathname || iframePath);
-    } else {
-      formDef.action = getSubmitBaseUrl() + (formDef.action || '');
-    }
-    if (isDocumentBasedForm(formDef)) {
-      const transform = new DocBasedFormToAF();
-      formDef = transform.transform(formDef, { block });
-      source = 'sheet';
-      loadFormCustomStyles(formDef);
-      applyFormTheme(formDef, block);
-      const response = await createForm(formDef, null, source);
-      form = response?.form;
-      const docRuleEngine = await import('./rules-doc/index.js');
-      docRuleEngine.default(formDef, form);
-      rules = false;
-    } else {
-      loadFormCustomStyles(formDef);
-      applyFormTheme(formDef, block);
-      afModule = await import('./rules/index.js');
-      addRequestContextToForm(formDef);
-      if (afModule && afModule.initAdaptiveForm && !block.classList.contains('edit-mode')) {
-        form = await afModule.initAdaptiveForm(formDef, createForm);
-      } else {
-        form = await createFormForAuthoring(formDef);
-      }
-    }
-    form.dataset.redirectUrl = formDef.redirectUrl || '';
-    form.dataset.thankYouMsg = formDef.thankYouMsg || '';
-    form.dataset.action = formDef.action || pathname?.split('.json')[0];
-    form.dataset.source = source;
-    form.dataset.rules = rules;
-    form.dataset.id = formDef.id;
-    if (source === 'aem' && formDef.properties && formDef.properties['fd:path']) {
-      form.dataset.formpath = formDef.properties['fd:path'];
-    }
+    ({ form, afbForm } = await setupForm(formDef, {
+      pathname,
+      block,
+      editMode: block.classList.contains('edit-mode'),
+    }));
     container.replaceWith(form);
   }
+  return { form, afbForm };
 }

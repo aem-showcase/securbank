@@ -141,7 +141,13 @@ export async function fieldChanged(payload, form, generateFormRendition) {
           field.setAttribute('edit-value', valueToSet);
           field.setAttribute('display-value', displayValue);
           if (document.activeElement !== field) {
-            field.value = displayValue;
+            // Native date/number inputs reject formatted text and clear themselves,
+            // so only write displayValue while the input is in its text (display) mode.
+            if (field.type === 'text') {
+              field.value = displayValue;
+            } else if (field.value !== String(valueToSet)) {
+              field.value = valueToSet;
+            }
           }
         } else if (fieldType === 'radio-group' || fieldType === 'checkbox-group') {
           field.querySelectorAll(`input[name=${id}_${name}]`).forEach((el) => {
@@ -389,13 +395,16 @@ function applyFieldChangeToFormModel(form, payload, onlyNotifyView = false) {
   }
 }
 
-export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRendition, data) {
-  const ruleEngine = await import('./model/afb-runtime.js');
-  const form = ruleEngine.restoreFormInstance(formDef, data, { logLevel: LOG_LEVEL });
+export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRendition, data, {
+  model: initializedModel, pendingEvents = [],
+} = {}) {
+  const ruleEngine = await import('./model/afb-runtime.min.js');
+  const form = initializedModel
+    || ruleEngine.restoreFormInstance(formDef, data, { logLevel: LOG_LEVEL });
   window.myForm = form;
   formModels[htmlForm.dataset?.id] = form;
   const subscriptions = formSubscriptions[htmlForm.dataset?.id];
-  form.subscribe((e) => {
+  const onFieldChanged = (e) => {
     handleRuleEngineEvent(e, htmlForm, genFormRendition);
     const fieldId = e.payload?.field?.id;
     if (fieldId) {
@@ -409,7 +418,8 @@ export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRenditio
         }
       }
     }
-  }, 'fieldChanged');
+  };
+  form.subscribe(onFieldChanged, 'fieldChanged');
   form.subscribe((e) => {
     handleRuleEngineEvent(e, htmlForm, genFormRendition);
   }, 'change');
@@ -430,18 +440,47 @@ export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRenditio
       callback(fieldDiv, model, 'register');
     });
   }
+  pendingEvents.forEach((event) => {
+    if (event.type === 'fieldChanged') onFieldChanged(event);
+    else handleRuleEngineEvent(event, htmlForm, genFormRendition);
+  });
   form.dispatch(new CustomEvent('formViewInitialized'));
 }
 
-async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
-  if (typeof Worker === 'undefined') {
+async function initializeRuleEngineWorker(formDef, renderHTMLForm, useWorker = true) {
+  if (!useWorker || typeof Worker === 'undefined') {
     // No worker: fetch prefill only when enabled (worker path does the same in RuleEngineWorker.js)
     const needsPrefill = formDef?.properties?.['fd:formDataEnabled'] === true;
     const data = needsPrefill ? await fetchData(formDef?.id, window.location.search || '') : null;
-    const ruleEngine = await import('./model/afb-runtime.js');
+    const ruleEngine = await import('./model/afb-runtime.min.js');
     const formDefWithData = { ...formDef, ...(data != null && { data }) };
-    const form = ruleEngine.createFormInstance(formDefWithData, undefined, LOG_LEVEL);
-    return renderHTMLForm(form.getState(true), data);
+    const afbForm = ruleEngine.createFormInstance(formDefWithData, undefined, LOG_LEVEL);
+    const formState = afbForm.getState(true);
+    // Keep asynchronous initialization on the authoritative model, including while DOM renders.
+    const pendingEvents = [];
+    const buffering = ['fieldChanged', 'change'].map((type) => afbForm.subscribe((event) => {
+      pendingEvents.push(event);
+    }, type));
+    let response;
+    try {
+      response = await renderHTMLForm(formState, data);
+    } finally {
+      buffering.forEach((subscription) => subscription.unsubscribe());
+    }
+    if (response?.form) {
+      // Wire DOM events to the model, same as the worker path does after restoreState.
+      // dataset.id must be set before loadRuleEngine keys into formModels.
+      response.form.dataset.id = formDef.id;
+      await loadRuleEngine(
+        formState,
+        response.form,
+        response.captcha,
+        response.generateFormRendition,
+        data,
+        { model: afbForm, pendingEvents },
+      );
+    }
+    return { ...response, afbForm: formModels[formDef.id] ?? afbForm };
   }
   const myWorker = new Worker(`${window.hlx.codeBasePath}/blocks/form/rules/RuleEngineWorker.js`, { type: 'module' });
   // Pass the current URL to the worker for log level determination
@@ -475,7 +514,7 @@ async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
         myWorker.postMessage({
           name: 'decorated',
         });
-        resolve(response);
+        resolve({ ...response, afbForm: null });
       }
 
       if (e.data.name === 'restoreState') {
@@ -543,11 +582,11 @@ async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
   });
 }
 
-export async function initAdaptiveForm(formDef, createForm) {
+export async function initAdaptiveForm(formDef, createForm, useWorker = true) {
   preloadFunctionScripts(formDef?.properties?.customFunctionsPath, window.hlx?.codeBasePath);
   await registerCustomFunctions(formDef?.properties?.customFunctionsPath || '/blocks/form/functions.js', window.hlx?.codeBasePath);
-  const response = await initializeRuleEngineWorker(formDef, createForm);
-  return response?.form;
+  const response = await initializeRuleEngineWorker(formDef, createForm, useWorker);
+  return { form: response?.form, afbForm: response?.afbForm };
 }
 
 /**

@@ -2,6 +2,8 @@
 coverage/*
 logs/*
 node_modules/*
+test-results/
+playwright-report/
 
 helix-importer-ui
 .DS_Store

@@ -151,11 +151,6 @@ main .form form .field-invalid .field-description {
       flex-wrap: wrap;
   }
 
-main .form select {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-
 main .form input,
 main .form textarea,
 main .form select {
@@ -170,6 +165,11 @@ main .form select {
     margin-top: .5rem;
     margin-bottom: 1rem;
     border-radius: 0.25rem;
+}
+
+main .form select:not([multiple]) {
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 main .form input:hover, main .form select:hover {

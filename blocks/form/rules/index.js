@@ -389,15 +389,17 @@ function applyFieldChangeToFormModel(form, payload, onlyNotifyView = false) {
   }
 }
 
-export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRendition, data) {
-  const ruleEngine = await import('./model/afb-runtime.js');
-  const form = ruleEngine.restoreFormInstance(formDef, data, { logLevel: LOG_LEVEL });
+export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRendition, data, {
+  model, pendingEvents = [],
+} = {}) {
+  const form = model || (await import('./model/afb-runtime.js'))
+    .restoreFormInstance(formDef, data, { logLevel: LOG_LEVEL });
   window.myForm = form;
   formModels[htmlForm.dataset?.id] = form;
   const subscriptions = formSubscriptions[htmlForm.dataset?.id];
-  form.subscribe((e) => {
+  const onModelEvent = (e) => {
     handleRuleEngineEvent(e, htmlForm, genFormRendition);
-    const fieldId = e.payload?.field?.id;
+    const fieldId = e.type === 'fieldChanged' && e.payload?.field?.id;
     if (fieldId) {
       const subs = formSubscriptions[htmlForm.dataset?.id];
       const sub = subs?.get(fieldId);
@@ -409,39 +411,54 @@ export async function loadRuleEngine(formDef, htmlForm, captcha, genFormRenditio
         }
       }
     }
-  }, 'fieldChanged');
-  form.subscribe((e) => {
-    handleRuleEngineEvent(e, htmlForm, genFormRendition);
-  }, 'change');
-  form.subscribe((e) => {
-    handleRuleEngineEvent(e, htmlForm);
-  }, 'submitSuccess');
-  form.subscribe((e) => {
-    handleRuleEngineEvent(e, htmlForm);
-  }, 'submitFailure');
-  form.subscribe((e) => {
-    handleRuleEngineEvent(e, htmlForm);
-  }, 'submitError');
+  };
+  ['fieldChanged', 'change', 'submitSuccess', 'submitFailure', 'submitError'].forEach((type) => {
+    form.subscribe(onModelEvent, type);
+  });
   applyRuleEngine(htmlForm, form, captcha);
   if (subscriptions) {
     subscriptions.forEach((subscription, id) => {
       const { callback, fieldDiv } = subscription;
-      const model = form.getElement(id);
-      callback(fieldDiv, model, 'register');
+      const fieldModel = form.getElement(id);
+      callback(fieldDiv, fieldModel, 'register');
     });
   }
+  pendingEvents.forEach(onModelEvent);
   form.dispatch(new CustomEvent('formViewInitialized'));
 }
 
-async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
-  if (typeof Worker === 'undefined') {
+async function initializeRuleEngineWorker(formDef, renderHTMLForm, useWorker = true) {
+  if (!useWorker || typeof Worker === 'undefined') {
     // No worker: fetch prefill only when enabled (worker path does the same in RuleEngineWorker.js)
     const needsPrefill = formDef?.properties?.['fd:formDataEnabled'] === true;
     const data = needsPrefill ? await fetchData(formDef?.id, window.location.search || '') : null;
     const ruleEngine = await import('./model/afb-runtime.js');
     const formDefWithData = { ...formDef, ...(data != null && { data }) };
-    const form = ruleEngine.createFormInstance(formDefWithData, undefined, LOG_LEVEL);
-    return renderHTMLForm(form.getState(true), data);
+    const afbForm = ruleEngine.createFormInstance(formDefWithData, undefined, LOG_LEVEL);
+    const formState = afbForm.getState(true);
+    // Keep asynchronous initialization on the authoritative model, including while DOM renders.
+    const pendingEvents = [];
+    const buffering = ['fieldChanged', 'change'].map((type) => afbForm.subscribe((event) => {
+      pendingEvents.push(event);
+    }, type));
+    let response;
+    try {
+      response = await renderHTMLForm(formState, data);
+    } finally {
+      buffering.forEach((subscription) => subscription.unsubscribe());
+    }
+    if (response?.form) {
+      response.form.dataset.id = formDef.id;
+      await loadRuleEngine(
+        formState,
+        response.form,
+        response.captcha,
+        response.generateFormRendition,
+        data,
+        { model: afbForm, pendingEvents },
+      );
+    }
+    return { ...response, afbForm };
   }
   const myWorker = new Worker(`${window.hlx.codeBasePath}/blocks/form/rules/RuleEngineWorker.js`, { type: 'module' });
   // Pass the current URL to the worker for log level determination
@@ -475,7 +492,7 @@ async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
         myWorker.postMessage({
           name: 'decorated',
         });
-        resolve(response);
+        resolve({ ...response, afbForm: null });
       }
 
       if (e.data.name === 'restoreState') {
@@ -543,11 +560,11 @@ async function initializeRuleEngineWorker(formDef, renderHTMLForm) {
   });
 }
 
-export async function initAdaptiveForm(formDef, createForm) {
+export async function initAdaptiveForm(formDef, createForm, useWorker = true) {
   preloadFunctionScripts(formDef?.properties?.customFunctionsPath, window.hlx?.codeBasePath);
   await registerCustomFunctions(formDef?.properties?.customFunctionsPath || '/blocks/form/functions.js', window.hlx?.codeBasePath);
-  const response = await initializeRuleEngineWorker(formDef, createForm);
-  return response?.form;
+  const response = await initializeRuleEngineWorker(formDef, createForm, useWorker);
+  return { form: response?.form, afbForm: response?.afbForm };
 }
 
 /**

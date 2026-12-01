@@ -31,11 +31,18 @@ npm run lint
 
 ## Brand Concierge forms
 
-The site loads the staging Brand Concierge chatbot during its delayed phase,
-mounting it above the homepage's popular offers heading (before the footer on
-other pages). `scripts/brand-concierge.js` configures Alloy,
-loads `scripts/styleConfigurations.js`, and registers this repository's
-`adaptive-form` provider before bootstrapping the chatbot. The styling
+The delayed phase adds a fixed desktop question bar or mobile floating launcher.
+Opening it lazily loads the staging Brand Concierge chatbot in a native modal
+dialog, with an independently scrolling conversation and pinned composer.
+Minimizing or clicking the backdrop preserves the conversation and active form;
+closing asks for confirmation before clearing history and unfinished forms through
+the SDK. Ending a chat does not undo requests already sent.
+
+The dialog stays inside `<main>` so the original form styles apply. Its native
+top-layer placement prevents transformed page ancestors from shifting the overlay.
+`scripts/brand-concierge.js` configures Alloy, loads
+`scripts/styleConfigurations.js`, and registers this repository's `adaptive-form`
+provider before bootstrapping the chatbot. The styling
 configuration is supplied by the customer; the staging datastream and SDK URLs
 are configured in the loader.
 
@@ -56,6 +63,8 @@ The provider runs rules on the main thread and observes native submission outcom
 normal page forms continue to use workers. Select the `securbank` theme on the form
 to use the banking styling. If the chat must stay on the page after submission,
 configure the form without a redirect, including custom success-handler redirects.
+Keep the chatbot and its form mount inside `<main>` so the existing form,
+component, and theme styles apply.
 
 Main-thread rendering retains the initialized model and replays changes received
 while components render, so asynchronous catalogue responses update the visible

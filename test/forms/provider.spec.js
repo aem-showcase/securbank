@@ -56,7 +56,7 @@ test.beforeEach(async ({ context, page }) => {
     if (url.pathname === '/') {
       await route.fulfill({
         contentType: 'text/html',
-        body: '<!doctype html><html><head></head><body><aside id="mount"></aside><main></main></body></html>',
+        body: '<!doctype html><html><head></head><body><main><aside id="mount"></aside></main></body></html>',
       });
       return;
     }
@@ -83,7 +83,7 @@ test('registers the opt-in provider after the Web Client is ready', async ({ pag
   await expect.poll(() => page.evaluate(() => window.provider?.id)).toBe('adaptive-form');
 });
 
-test('renders the banking theme outside main without creating a worker or mutating input', async ({ page }) => {
+test('renders the banking theme inside main without creating a worker or mutating input', async ({ page }) => {
   await page.evaluate(() => {
     window.Worker = class {
       constructor() { throw new Error('Embedded forms must not create workers'); }

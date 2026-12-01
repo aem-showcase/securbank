@@ -1,20 +1,8 @@
 /* eslint no-underscore-dangle: ["error", { "allow": ["__alloyNS"] }] */
 import { loadCSS, loadScript } from './aem.js';
+import createChatShell from './brand-concierge-shell.js';
 
-export default async function loadBrandConcierge() {
-  if (document.getElementById('brand-concierge-mount')) return;
-
-  const mount = document.createElement('div');
-  mount.id = 'brand-concierge-mount';
-  mount.className = 'securbank-concierge';
-  const offersHeading = window.location.pathname === '/'
-    ? document.getElementById('popular-offers-and-services-for-your-business') : null;
-  const footer = document.querySelector('footer');
-  if (offersHeading) offersHeading.before(mount);
-  else if (footer) footer.before(mount);
-  else document.body.append(mount);
-
-  loadCSS('/styles/brand-concierge.css');
+async function prepareConcierge() {
   await loadScript('/scripts/styleConfigurations.js');
 
   if (!window.alloy) {
@@ -42,10 +30,38 @@ export default async function loadBrandConcierge() {
   await loadScript('https://experience-stage.adobe.net/solutions/experience-platform-brand-concierge-web-agent/static-assets/main.js');
   await import('../blocks/form/integrations/brand-concierge.js');
   window.alloy('sendEvent', {}).catch(console.error);
-  await window.adobe.concierge.bootstrap({
-    instanceName: 'alloy',
-    stylingConfigurations: window.styleConfiguration,
-    selector: '#brand-concierge-mount',
-    stickySession: false,
+}
+
+export default async function loadBrandConcierge() {
+  const main = document.querySelector('main');
+  if (!main || document.getElementById('securbank-concierge')) return;
+  await loadCSS('/styles/brand-concierge.css');
+  if (document.getElementById('securbank-concierge')) return;
+  let sdkReady;
+  createChatShell(main, {
+    initialize: async (mount, message, cancelled) => {
+      if (!sdkReady) {
+        sdkReady = prepareConcierge().catch((error) => {
+          sdkReady = undefined;
+          throw error;
+        });
+      }
+      await sdkReady;
+      if (cancelled()) return;
+      if (message) mount.setAttribute('data-initial-message', message);
+      else mount.removeAttribute('data-initial-message');
+      try {
+        await window.adobe.concierge.bootstrap({
+          instanceName: 'alloy',
+          stylingConfigurations: window.styleConfiguration,
+          selector: '#brand-concierge-mount',
+          stickySession: false,
+        });
+      } finally {
+        mount.removeAttribute('data-initial-message');
+      }
+      if (!mount.classList.contains('initialized')) throw new Error('Chat initialization failed');
+    },
+    clearHistory: () => window.adobe?.concierge?.clearHistory(),
   });
 }

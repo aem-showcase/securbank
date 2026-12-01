@@ -75,7 +75,7 @@
     box-sizing: border-box;
 }
 
-.form pre {
+main .form pre {
     display: none;
 }
 
@@ -89,42 +89,42 @@ form:not(.edit-mode) [data-visible="false"] {
     display: none !important;
 }
 
-.form-container {
+main .form-container {
     background-color: var(--form-background-color);
     padding: var(--form-padding);
     width: var(--form-width);
 }
 
-.form {
+main .form {
     background-color: var(--form-background-color);
 }
 
-.form > div:not(:first-child) {
+main .form > div:not(:first-child) {
     display: none;
 }
 
-.form form {
+main .form form {
     display: grid;
     grid-template-columns: repeat(var(--form-columns), minmax(0, 1fr));
     gap: var(--form-field-vert-gap) var(--form-field-horz-gap);
 }
 
-.form form fieldset {
+main .form form fieldset {
     border: var(--form-fieldset-border);
     margin: var(--form-fieldset-marign);
     width: 100%;
 }
 
-.form form fieldset fieldset {
+main .form form fieldset fieldset {
     padding: 0;
 }
 
-.form .field-description {
+main .form .field-description {
     color: var(--form-label-color);
     font-size: var(--form-font-size-xs);
 }
 
-.form form .field-invalid .field-description {
+main .form form .field-invalid .field-description {
     color: var(--form-error-color);
     font-weight: 700;
 }
@@ -147,13 +147,13 @@ form:not(.edit-mode) [data-visible="false"] {
       content: none;
   }
   
-  .form form .checkbox-wrapper.field-invalid {
+  main .form form .checkbox-wrapper.field-invalid {
       flex-wrap: wrap;
   }
 
-.form input,
-.form textarea,
-.form select {
+main .form input,
+main .form textarea,
+main .form select {
     background-color: var(--form-input-background-color);
     border: var(--form-input-border-size) solid var(--form-input-border-color);
     width: 100%;
@@ -167,33 +167,33 @@ form:not(.edit-mode) [data-visible="false"] {
     border-radius: 0.25rem;
 }
 
-.form select:not([multiple]) {
+main .form select:not([multiple]) {
     padding-top: 0;
     padding-bottom: 0;
 }
 
-.form input:hover, .form select:hover {
+main .form input:hover, main .form select:hover {
     border-color: rgb(90 92 96);
 }
 
-.form input:disabled{
+main .form input:disabled{
     background-color: var(--form-input-disable-color);
 }
 
-.form form .radio-wrapper.field-invalid > input,
-.form form .checkbox-wrapper.field-invalid > input {
+main .form form .radio-wrapper.field-invalid > input,
+main .form form .checkbox-wrapper.field-invalid > input {
     outline: 1px solid var(--form-error-color);
 }
 
-.form input[type='file'] {
+main .form input[type='file'] {
     border: none;
     padding-inline-start:0;
     background: unset;
     color: unset;
 }
 
-.form input[type='checkbox'],
-.form input[type='radio'] {
+main .form input[type='checkbox'],
+main .form input[type='radio'] {
     width: 16px;
     height: 16px;
     flex: none;
@@ -202,11 +202,11 @@ form:not(.edit-mode) [data-visible="false"] {
     z-index: 1;
 }
 
-.form textarea {
+main .form textarea {
     min-height: 100px;
 }
 
-.form fieldset:not(.checkbox-group-wrapper, .radio-group-wrapper) legend {
+main .form fieldset:not(.checkbox-group-wrapper, .radio-group-wrapper) legend {
     font-weight: var(--form-fieldset-legend-font-weight);
     font-size: var(--form-fieldset-legend-font-size);
     color: var(--form-fieldset-legend-color);
@@ -216,51 +216,51 @@ form:not(.edit-mode) [data-visible="false"] {
     margin-bottom: 10px;
 }
 
-.form label,
-.form fieldset.checkbox-group-wrapper legend,
-.form fieldset.radio-group-wrapper legend {
+main .form label,
+main .form fieldset.checkbox-group-wrapper legend,
+main .form fieldset.radio-group-wrapper legend {
     font-weight: var(--form-label-font-weight);
     font-size: var(--form-label-font-size);
     color: var(--form-label-color);
 }
 
-.form form .wizard > legend{
+main .form form .wizard > legend{
     width: 100%;
 }
 
-.form form fieldset.checkbox-group-wrapper,
-.form form fieldset.radio-group-wrapper {
+main .form form fieldset.checkbox-group-wrapper,
+main .form form fieldset.radio-group-wrapper {
     padding-left: 0;
     margin-left:0;
 }
 
-.form form fieldset.checkbox-group-wrapper > legend,
-.form form fieldset.radio-group-wrapper > legend {
+main .form form fieldset.checkbox-group-wrapper > legend,
+main .form form fieldset.radio-group-wrapper > legend {
     padding-left: 0;
 }
 
-.form label.required::after {
+main .form label.required::after {
     content: "*";
     color: var(--form-label-color);
     padding-inline-start: 5px;
 }
 
-.form form p,
-.form form .repeat-wrapper,
-.form form .field-wrapper {
+main .form form p,
+main .form form .repeat-wrapper,
+main .form form .field-wrapper {
     margin: var(--form-field-gap);
     color: var(--form-label-color);
     grid-column: span 12;
 }
 
-.form form p {
+main .form form p {
     font-size: var(--form-paragraph-font-size);
     font-style: var(--form-paragraph-font-style);
     color: var(--form-paragraph-color);
     margin: var(--form-paragraph-margin);
 }
 
-.form form .checkbox-wrapper, .form form .radio-wrapper {
+main .form form .checkbox-wrapper, main .form form .radio-wrapper {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -268,29 +268,29 @@ form:not(.edit-mode) [data-visible="false"] {
     gap: 8px;
 }
 
-.form form fieldset > .radio-wrapper,
-.form form fieldset > .checkbox-wrapper {
+main .form form fieldset > .radio-wrapper,
+main .form form fieldset > .checkbox-wrapper {
     margin-left: var(--form-field-gap);
 }
 
-.form .radio-wrapper  label,
-.form .checkbox-wrapper label {
+main .form .radio-wrapper  label,
+main .form .checkbox-wrapper label {
     flex-basis: calc(100% - 24px);
 }
 
-.form fieldset.link .checkbox-wrapper label {
+main .form fieldset.link .checkbox-wrapper label {
     flex-basis: unset;
 }
 
-.form form fieldset.cards {
+main .form form fieldset.cards {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 0.5rem;
 }
 
-.form form fieldset.cards > .radio-wrapper,
-.form form fieldset.cards > .checkbox-wrapper {
+main .form form fieldset.cards > .radio-wrapper,
+main .form form fieldset.cards > .checkbox-wrapper {
     margin: 0;
     position: relative;
     flex: 1 1 auto;
@@ -298,8 +298,8 @@ form:not(.edit-mode) [data-visible="false"] {
     max-width: 300px;
 }
 
-.form form fieldset.cards > .radio-wrapper > label,
-.form form fieldset.cards > .checkbox-wrapper > label {
+main .form form fieldset.cards > .radio-wrapper > label,
+main .form form fieldset.cards > .checkbox-wrapper > label {
     display: flex;
     gap: 0.5rem;
     margin: 0;
@@ -318,40 +318,40 @@ form:not(.edit-mode) [data-visible="false"] {
     font-size: 0.95em;
 }
 
-.form form fieldset.cards > .radio-wrapper > label:hover,
-.form form fieldset.cards > .checkbox-wrapper > label:hover {
+main .form form fieldset.cards > .radio-wrapper > label:hover,
+main .form form fieldset.cards > .checkbox-wrapper > label:hover {
     box-shadow: var(--form-card-hover-shadow);
     border-color: #ccc;
     transform: translateY(-1px);
 }
 
-.form form fieldset.cards.horizontal {
+main .form form fieldset.cards.horizontal {
     flex-direction: row;
     column-gap: 0.75rem;
     column-gap: 0;
 }
 
-.form form fieldset.cards.horizontal > .radio-wrapper,
-.form form fieldset.cards.horizontal > .checkbox-wrapper {
+main .form form fieldset.cards.horizontal > .radio-wrapper,
+main .form form fieldset.cards.horizontal > .checkbox-wrapper {
     flex: 0 1 auto;
     max-width: none;
 }
 
-.form form fieldset.cards.horizontal > .radio-wrapper > label,
-.form form fieldset.cards.horizontal > .checkbox-wrapper > label {
+main .form form fieldset.cards.horizontal > .radio-wrapper > label,
+main .form form fieldset.cards.horizontal > .checkbox-wrapper > label {
     min-width: -webkit-fill-available; 
 }
 
-.form form fieldset.cards > .radio-wrapper > input,
-.form form fieldset.cards > .checkbox-wrapper > input {
+main .form form fieldset.cards > .radio-wrapper > input,
+main .form form fieldset.cards > .checkbox-wrapper > input {
     position: absolute;
     opacity: 0;
     width: 0;
     height: 0;
 }
 
-.form form fieldset.cards > .radio-wrapper > input:checked ~ label,
-.form form fieldset.cards > .checkbox-wrapper > input:checked ~ label {
+main .form form fieldset.cards > .radio-wrapper > input:checked ~ label,
+main .form form fieldset.cards > .checkbox-wrapper > input:checked ~ label {
     border: 1px solid var(--form-card-selected-border-color);
     background-color: var(--form-card-selected-background);
     box-shadow: var(--form-card-selected-shadow);
@@ -359,8 +359,8 @@ form:not(.edit-mode) [data-visible="false"] {
     font-weight: 500;
 }
 
-.form form fieldset.cards > .radio-wrapper > input:checked ~ label::after,
-.form form fieldset.cards > .checkbox-wrapper > input:checked ~ label::after {
+main .form form fieldset.cards > .radio-wrapper > input:checked ~ label::after,
+main .form form fieldset.cards > .checkbox-wrapper > input:checked ~ label::after {
     content: "";
     display: inline-block;
     width: 8px;
@@ -370,20 +370,20 @@ form:not(.edit-mode) [data-visible="false"] {
     margin-left: auto;
 }
 
-.form form fieldset.cards > .radio-wrapper > input:focus ~ label,
-.form form fieldset.cards > .checkbox-wrapper > input:focus ~ label {
+main .form form fieldset.cards > .radio-wrapper > input:focus ~ label,
+main .form form fieldset.cards > .checkbox-wrapper > input:focus ~ label {
     outline: none;
     box-shadow: 0 0 0 1px var(--button-primary-color);
 }
 
-.form .form-image-wrapper img {
+main .form .form-image-wrapper img {
     max-width: 100%;
     height: auto;
   }
 
 /* For cards with icons or images */
-.form form fieldset.cards > .radio-wrapper > label > img,
-.form form fieldset.cards > .checkbox-wrapper > label > img {
+main .form form fieldset.cards > .radio-wrapper > label > img,
+main .form form fieldset.cards > .checkbox-wrapper > label > img {
     max-width: 18px;
     max-height: 18px;
     object-fit: contain;
@@ -391,17 +391,17 @@ form:not(.edit-mode) [data-visible="false"] {
 
 /* Responsive adjustments for cards */
 @media (width <= 768px) {
-    .form form fieldset.cards > .radio-wrapper,
-    .form form fieldset.cards > .checkbox-wrapper {
+    main .form form fieldset.cards > .radio-wrapper,
+    main .form form fieldset.cards > .checkbox-wrapper {
         min-width: 100%;
     }
     
-    .form form fieldset.cards.horizontal {
+    main .form form fieldset.cards.horizontal {
         flex-wrap: wrap;
     }
     
-    .form form fieldset.cards.horizontal > .radio-wrapper,
-    .form form fieldset.cards.horizontal > .checkbox-wrapper {
+    main .form form fieldset.cards.horizontal > .radio-wrapper,
+    main .form form fieldset.cards.horizontal > .checkbox-wrapper {
         min-width: 100%;
     }
 }
@@ -413,7 +413,7 @@ input::file-selector-button {
     text-align: center;
 }
 
-.form button {
+main .form button {
     color: var(--form-button-color);
     background: var(--form-button-background-color);
     border: var(--form-button-border);
@@ -423,49 +423,29 @@ input::file-selector-button {
     width: 100%;
 }
 
-.form button:hover {
-    background: var(--form-button-background-hover-color);
-}
-
-.form .submit-wrapper{
-    width: var(--form-submit-width);
-}
-
-.form textarea:disabled,
-.form select:disabled,
-.form button:disabled {
-    background-color: var(--form-input-disable-color);
-}
-
-.form .button-wrapper button {
-    cursor:pointer
-}
-
-.form form .file-wrapper > button{
+main form .file-wrapper > button{
     display: flex;
 }
 
-.form .button-wrapper button:hover {
-    border: 3px solid #fff;
-    color: #fff;
-    background-color: var(--button-secondary-color);
+main .form button:hover {
+    background: var(--form-button-background-hover-color);
 }
 
-.form .button-wrapper button[disabled] {
-    cursor:auto
+main .submit-wrapper{
+    width: var(--form-submit-width);
 }
 
-.form .button-wrapper button[disabled]:hover {
-    border: 3px solid var(--button-secondary-color);
-    color: var(--button-secondary-color);
-    background-color: transparent;
+main .form textarea:disabled,
+main .form select:disabled,
+main .form button:disabled {
+    background-color: var(--form-input-disable-color);
 }
 
-.form .file-wrapper.decorated input[type="file"] {
+main .file-wrapper.decorated input[type="file"] {
     display: none;
 }
 
-.form .file-wrapper .field-dropregion {
+main .file-wrapper .field-dropregion {
     background: rgb(0 0 0 / 2%);
     border: 1px dashed var(--form-input-border-color);
     border-radius: 4px;
@@ -475,52 +455,52 @@ input::file-selector-button {
 }
 
 /* Repeatable Styling */
-.form form .repeat-actions {
+main .form form .repeat-actions {
     grid-column: span 12;
     order: 2;
 }
 
-.form form .item-remove,
-.form form .item-add {
+main .form form .item-remove,
+main .form form .item-add {
     overflow: unset;
 }
 
-.form form .item-remove {
+main .form form .item-remove {
     justify-self: end;
     grid-column: span 12;
     order: 1;
 }
 
-.form form div[data-variant="addDeleteButtons"] .item-add,
-.form form div[data-variant="addDeleteButtons"] .item-remove {
+main .form form div[data-variant="addDeleteButtons"] .item-add,
+main .form form div[data-variant="addDeleteButtons"] .item-remove {
     display: block;
 }
 
 /* Hide add button when add instance is disabled */
-.form form .repeat-wrapper[data-add-instance="false"] .item-add {
+main .form form .repeat-wrapper[data-add-instance="false"] .item-add {
   display: none;
 }
 
 /* Hide remove buttons when remove instance is disabled */
-.form form .repeat-wrapper[data-remove-instance="false"] .item-remove {
+main .form form .repeat-wrapper[data-remove-instance="false"] .item-remove {
   display: none;
 }
 
 /* End of Repeatable Styling */
-.form .file-description{
+main .form .file-description{
   display: flex;
   gap: 20px;
   align-items: center;
   margin-top: 5px;
 }
 
-.form .file-description .file-description-name {
+main .form .file-description .file-description-name {
   cursor: pointer;
   text-decoration: underline;
   flex: 1;
 }
 
-.form .file-wrapper .file-description button {
+main .file-wrapper .file-description button {
     --form-button-padding: 15px;
 
     width: 12px;
@@ -533,7 +513,7 @@ input::file-selector-button {
     border-radius: 3px;
 }
 
-.form .file-wrapper .file-description button::after{
+main .file-wrapper .file-description button::after{
     content: 'X';
     position: absolute;
     top: 50%;
@@ -542,8 +522,28 @@ input::file-selector-button {
     transform: translate(-50%, -50%);
 }
 
+main .form .button-wrapper button {
+    cursor:pointer
+}
+
+main .form .button-wrapper button:hover {
+    border: 3px solid #fff;
+    color: #fff;
+    background-color: var(--button-secondary-color);
+}
+
+main .form .button-wrapper button[disabled] {
+    cursor:auto
+}
+
+main .form .button-wrapper button[disabled]:hover {
+    border: 3px solid var(--button-secondary-color);
+    color: var(--button-secondary-color);
+    background-color: transparent;
+}
+
 /** Wizard Styling */
-.form form .wizard  {
+main .form form .wizard  {
   display: grid;
   counter-reset: wizard-step-counter;
   grid-template-columns: minmax(0, 1fr);
@@ -553,15 +553,15 @@ input::file-selector-button {
   padding: 20px var(--form-wizard-padding);
 }
 
-.form form .wizard > fieldset > legend{
+main .form form .wizard > fieldset > legend{
     display: none;
 }
 
-.form form .wizard > fieldset:not(.current-wizard-step){
+main .form form .wizard > fieldset:not(.current-wizard-step){
     display: none;
 }
 
-.form form .wizard .wizard-button-wrapper{
+main .form form .wizard .wizard-button-wrapper{
     display: flex;
     justify-content: end;
     gap: 50px;
@@ -570,7 +570,7 @@ input::file-selector-button {
     grid-column: span 12;
 }
 
-.form form .wizard .wizard-button-wrapper .field-wrapper{
+main .form form .wizard .wizard-button-wrapper .field-wrapper{
     flex: unset;
 }
 
@@ -588,11 +588,11 @@ input::file-selector-button {
     grid-column: span 12;
 }
 
-.form form .wizard .wizard-menu-item {
+main .form form .wizard .wizard-menu-item {
   counter-increment: wizard-step-counter;
 }
 
-.form form .wizard .wizard-menu-item::before {
+main .form form .wizard .wizard-menu-item::before {
   content: counter(wizard-step-counter);
   border: 2px solid var(--form-wizard-number-color);
   color: var(--form-wizard-number-color);
@@ -605,7 +605,7 @@ input::file-selector-button {
   display: inline-block;
 }
 
-.form form .wizard .wizard-menu-active-item::before{
+main .form form .wizard .wizard-menu-active-item::before{
   border: 2px solid var(--form-wizard-number-color);
   background: var(--form-wizard-number-color);
   color: var(--background-color-primary);
@@ -613,53 +613,57 @@ input::file-selector-button {
 }
 
 @media (width >= 600px) {
-    .form button {
+    main .form button {
         width: unset;
     }
 }
 
 /* wizard title on left */
-.form form .wizard.left{
+main .form form .wizard.left{
   display: flex;
 }
 
-.form form .wizard.left .wizard-menu-items{
+main .form form .wizard.left .wizard-menu-items{
   flex-direction: column;
   width: 300px;
 }
 
-.form form .panel-wrapper{
-  display: grid;
+main form .panel-wrapper {
+  display: flex;
   padding: 0;
   flex-direction: column;
+}
+
+main .form form .panel-wrapper{
+  display: grid;
   grid-template-columns: repeat(var(--form-columns), minmax(0, 1fr));
   gap: var(--form-field-vert-gap) var(--form-field-horz-gap);
 }
 
-.form form .repeat-wrapper{
+main .form form .repeat-wrapper{
     display: grid;
     grid-template-columns: repeat(var(--form-columns), minmax(0, 1fr));
     gap: var(--form-field-vert-gap) var(--form-field-horz-gap);
 }
 
-.form form .wizard.left .panel-wrapper{
+main .form form .wizard.left .panel-wrapper{
   flex: 1;
 }
 
 @media (width >= 1200px) {
-    .form form .form-textarea-wrapper,
-    .form form .file-wrapper,
-    .form form .panel-wrapper {
+    main .form form .form-textarea-wrapper,
+    main .form form .file-wrapper,
+    main .form form .panel-wrapper {
         flex: 1 0 100%;
     }
 
-    .form form .panel-wrapper {
+    main .form form .panel-wrapper {
         flex-flow: row wrap;
         gap: 10px 15px;
     }
 }
 
-.form .form-message.success-message {
+main .form .form-message.success-message {
     color: #0f5132;
     background-color: #d1e7dd;
     border-color: #badbcc;
@@ -668,7 +672,7 @@ input::file-selector-button {
     padding: 10px;
 }
 
-.form .form-message.error-message {
+main .form .form-message.error-message {
     color: #842029;
     background-color: #f8d7da;
     border-color: #f5c2c7;
@@ -677,7 +681,7 @@ input::file-selector-button {
     padding: 10px;
 }
 
-.form .file-wrapper .file-drag-area {
+main .form .file-wrapper .file-drag-area {
   border: 1px dashed var(--border-color);
   border-radius: 5px;
   padding: 10px 5px;
@@ -689,90 +693,90 @@ input::file-selector-button {
 }
 
 /* grid css */
-.form form .field-wrapper .field-description{
+main .form form .field-wrapper .field-description{
   grid-column: span 12;
 }
 
-.form form .field-wrapper.col-12 {
+main .form form .field-wrapper.col-12 {
     grid-column: span 12;
 }
 
-.form form .field-wrapper.col-11 {
+main .form form .field-wrapper.col-11 {
     grid-column: span 11;
 }
 
-.form form .field-wrapper.col-10 {
+main .form form .field-wrapper.col-10 {
   grid-column: span 10;
 }
 
-.form form .field-wrapper.col-9 {
+main .form form .field-wrapper.col-9 {
     grid-column: span 9;
 }
 
-.form form .field-wrapper.col-8 {
+main .form form .field-wrapper.col-8 {
     grid-column: span 8;
 }
 
-.form form .field-wrapper.col-7 {
+main .form form .field-wrapper.col-7 {
     grid-column: span 7;
 }
 
-.form form .field-wrapper.col-6 {
+main .form form .field-wrapper.col-6 {
       grid-column: span 6;
 }
 
-.form form .field-wrapper.col-5 {
+main .form form .field-wrapper.col-5 {
       grid-column: span 5;
 }
 
-.form form .field-wrapper.col-4 {
+main .form form .field-wrapper.col-4 {
       grid-column: span 4;
 }
 
-.form form .field-wrapper.col-3 {
+main .form form .field-wrapper.col-3 {
       grid-column: span 3;
 }
 
-.form form .field-wrapper.col-2 {
+main .form form .field-wrapper.col-2 {
       grid-column: span 2;
 }
 
-.form form .field-wrapper.col-1 {
+main .form form .field-wrapper.col-1 {
     grid-column: span 1;
 }
 
-.form form .wizard > .field-description {
+main .form form .wizard > .field-description {
     width: 100%;
 }
   
-.form form .checkbox-wrapper.field-invalid > .field-description {
+main .form form .checkbox-wrapper.field-invalid > .field-description {
       order: 1;
 }
 
-.form form .wizard > .current-wizard-step.panel-wrapper:first-of-type ~ .wizard-button-wrapper > .wizard-button-prev,
-.form form .wizard > .current-wizard-step.panel-wrapper:last-of-type ~ .wizard-button-wrapper > .wizard-button-next {
+main form .wizard > .current-wizard-step.panel-wrapper:first-of-type ~ .wizard-button-wrapper > .wizard-button-prev,
+main form .wizard > .current-wizard-step.panel-wrapper:last-of-type ~ .wizard-button-wrapper > .wizard-button-next {
     display: none;
 }
 
-.form form:not(.edit-mode) .captcha-wrapper{
+main .form form:not(.edit-mode) .captcha-wrapper{
     display: none ;
 }
 
-.form form .radio-group-wrapper.horizontal,
-.form form .checkbox-group-wrapper.horizontal {
+main .form form .radio-group-wrapper.horizontal,
+main .form form .checkbox-group-wrapper.horizontal {
     display: flex;
     flex-flow: row wrap;
     gap: inherit;
 }
 
-.form form .radio-group-wrapper.horizontal .field-description,
-.form form .checkbox-group-wrapper.horizontal .field-description {
+main .form form .radio-group-wrapper.horizontal .field-description,
+main .form form .checkbox-group-wrapper.horizontal .field-description {
     width: 100%;
     order: 1;
     margin-top: 0.5rem;
 }
 
-div.form-wrapper {
+main div.form-wrapper {
     background: white;
     padding: 40px;
     border-radius: 12px;
@@ -785,7 +789,7 @@ div.form-wrapper {
         --form-field-horz-gap: 10px;
     }
     
-    .form form .wizard  {
+    main .form form .wizard  {
         .wizard-menu-items {
             gap: 20px;
         }
@@ -795,6 +799,6 @@ div.form-wrapper {
 }
 
 /* Expand height for multi-select dropdowns (array types) */
-.form form select[multiple] {
+main .form form select[multiple] {
     height: calc(42px + 50px);
 }

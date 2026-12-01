@@ -6,6 +6,9 @@ window.styleConfiguration = {
     namespace: 'brand-concierge',
   },
   behavior: {
+    disclaimer: {
+      attachWithInput: true,
+    },
     multimodalCarousel: {
       cardClickAction: 'openLink',
     },
@@ -13,6 +16,7 @@ window.styleConfiguration = {
       enableVoiceInput: false,
       continuousVoiceMode: false,
       disableMultiline: true,
+      focusInputOnLoad: true,
       showAiChatIcon: {
         icon: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-3 3V11.5a10 10 0 0 1 20 0Z"/><path d="M7 10h8M7 14h5"/></svg>',
       },
@@ -166,7 +170,7 @@ window.styleConfiguration = {
   text: {
     'welcome.heading': 'How can SecurBank help you today?',
     'welcome.subheading': "Choose an option or tell us what interests you and we'll point you in the right direction.",
-    'input.placeholder': "Tell us what you'd like to do or create",
+    'input.placeholder': 'Ask about SecurBank accounts, cards and more',
     'input.messageInput.aria': 'Message input',
     'input.send.aria': 'Send message',
     'input.aiChatIcon.tooltip': 'Ask AI',
@@ -262,8 +266,11 @@ window.styleConfiguration = {
     '--font-family': "'adobe-clean', helvetica, ubuntu, roboto, noto, sans-serif",
     '--color-primary': '#026169',
     '--color-text': '#2C2C2C',
-    '--line-height-body': '1.75',
+    '--line-height-body': '1.5',
     '--main-container-background': '#FFFFFF',
+    '--chat-container-background': '#FFFFFF',
+    '--main-container-bottom-background': 'none',
+    '--scroll-button-fill-color': '#026169',
     '--input-height': '52px',
     '--input-height-mobile': '52px',
     '--input-border-radius': '8px',
@@ -296,7 +303,7 @@ window.styleConfiguration = {
     '--message-concierge-text': '#292929',
     '--message-max-width': '100%',
     '--chat-interface-max-width': '768px',
-    '--message-blocker-height': '105px',
+    '--message-blocker-height': '0px',
     '--citations-text-font-weight': '700',
     '--citations-desktop-button-font-size': '14px',
     '--feedback-icon-btn-background': '#FFFFFF',

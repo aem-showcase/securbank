@@ -31,6 +31,14 @@ npm run lint
 
 ## Brand Concierge forms
 
+The site loads the staging Brand Concierge chatbot during its delayed phase,
+mounting it above the homepage's popular offers heading (before the footer on
+other pages). `scripts/brand-concierge.js` configures Alloy,
+loads `scripts/styleConfigurations.js`, and registers this repository's
+`adaptive-form` provider before bootstrapping the chatbot. The styling
+configuration is supplied by the customer; the staging datastream and SDK URLs
+are configured in the loader.
+
 The optional Adaptive Form provider renders through this repository's form block,
 including its custom components, functions, submission configuration, and authored
 themes. After the Brand Concierge Web Client has initialized

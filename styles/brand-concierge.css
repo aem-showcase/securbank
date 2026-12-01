@@ -1,0 +1,14 @@
+#brand-concierge-mount.securbank-concierge {
+  width: 100%;
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 16px 0;
+  color: var(--text-color);
+  background: var(--background-color);
+}
+
+/* stylelint-disable-next-line selector-class-pattern -- BC SDK class name */
+#brand-concierge-mount .bc-card__image {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}

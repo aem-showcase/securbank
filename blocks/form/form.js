@@ -335,16 +335,18 @@ async function createFormForAuthoring(formDef) {
   return form;
 }
 
-export async function createForm(formDef, data, source = 'aem') {
+export async function createForm(formDef, data, source = 'aem', {
+  initializeRules = true, useWorker = true, formId = extractIdFromUrl(formDef.action),
+} = {}) {
   const { action: formPath } = formDef;
   const form = document.createElement('form');
   form.dataset.action = formPath;
   form.dataset.source = source;
+  form.dataset.id = formId;
   form.noValidate = true;
   if (formDef.appliedCssClassNames) {
     form.className = formDef.appliedCssClassNames;
   }
-  const formId = extractIdFromUrl(formPath); // formDef.id returns $form after getState()
   await generateFormRendition(formDef, form, formId);
 
   let captcha;
@@ -368,7 +370,7 @@ export async function createForm(formDef, data, source = 'aem') {
   }
   transferRepeatableDOM(form, formDef, form, formId);
 
-  if (afModule && typeof Worker === 'undefined') {
+  if (initializeRules && afModule && (!useWorker || typeof Worker === 'undefined')) {
     window.setTimeout(async () => {
       afModule.loadRuleEngine(formDef, form, captcha, generateFormRendition, data);
     }, DELAY_MS);
@@ -376,9 +378,9 @@ export async function createForm(formDef, data, source = 'aem') {
 
   form.addEventListener('reset', async () => {
     const currentSource = form.dataset.source || 'aem';
-    const response = await createForm(formDef, undefined, currentSource);
+    const response = await createForm(formDef, undefined, currentSource, { useWorker, formId });
     if (response?.form) {
-      document.querySelector(`[data-action="${form?.dataset?.action}"]`)?.replaceWith(response?.form);
+      form.replaceWith(response.form);
     }
   });
 
@@ -530,11 +532,12 @@ function shouldRouteToSubmissionService(actionType) {
   return SUPPORTED_SUBMISSION_ACTION_TYPES.includes(actionType);
 }
 
-async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
+async function setupForm(formDef, {
+  pathname, block, editMode = false, useWorker = true,
+} = {}) {
   const submitProps = formDef?.properties?.['fd:submit'];
   const actionType = submitProps?.actionName || formDef?.properties?.actionType;
   if (shouldRouteToSubmissionService(actionType)) {
-    // Check if we're in an iframe and use parent window path if available
     const iframePath = window.frameElement ? window.parent.location.pathname
       : window.location.pathname;
     formDef.action = SUBMISSION_SERVICE + btoa(pathname || iframePath);
@@ -556,18 +559,22 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     form.dataset.source = 'sheet';
     form.dataset.rules = false;
   } else {
-    loadFormCustomStyles(formDef);
-    applyFormTheme(formDef, block);
+    loadFormCustomStyles(def);
+    applyFormTheme(def, block);
     afModule = await import('./rules/index.js');
-    addRequestContextToForm(formDef);
+    addRequestContextToForm(def);
     if (afModule && afModule.initAdaptiveForm && !editMode) {
-      ({ form, afbForm } = await afModule.initAdaptiveForm(formDef, createForm));
+      // Initialization installs the model; standalone renders and resets still install rules.
+      const renderHTMLForm = (state, data) => createForm(state, data, 'aem', {
+        initializeRules: false, useWorker, formId: def.id,
+      });
+      ({ form, afbForm } = await afModule.initAdaptiveForm(def, renderHTMLForm, useWorker));
     } else {
-      form = await createFormForAuthoring(formDef);
+      form = await createFormForAuthoring(def);
     }
     form.dataset.source = 'aem';
     form.dataset.rules = true;
-    if (def.properties && def.properties['fd:path']) {
+    if (def.properties?.['fd:path']) {
       form.dataset.formpath = def.properties['fd:path'];
     }
   }
@@ -579,8 +586,8 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
   return { form, afbForm };
 }
 
-export async function renderForm(formDef, element) {
-  const { form, afbForm } = await setupForm(formDef, { block: element });
+export async function renderForm(formDef, element, { useWorker = true } = {}) {
+  const { form, afbForm } = await setupForm(formDef, { block: element, useWorker });
   element.appendChild(form);
   return { form, afbForm };
 }

@@ -126,6 +126,14 @@ function buildAutoBlocks() {
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  // Published pages and fragments may still contain the retired chatbot block.
+  main.querySelectorAll('.form-chatbot').forEach((block) => {
+    const section = block.parentElement;
+    block.remove();
+    if (section.parentElement === main && !section.children.length && !section.textContent.trim()) {
+      section.remove();
+    }
+  });
   // hopefully forward compatible button decoration
   decorateButtons(main);
   decorateIcons(main);

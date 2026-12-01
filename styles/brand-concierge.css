@@ -1,0 +1,397 @@
+html.securbank-chat-open {
+  overflow: hidden;
+}
+
+#securbank-concierge {
+  --bc-brand: #026169;
+  --bc-brand-dark: #063b40;
+  --bc-brand-highlight: #0296a6;
+
+  color: #292929;
+  font-family: var(--body-font-family, sans-serif);
+}
+
+#securbank-concierge [hidden] {
+  display: none !important;
+}
+
+#securbank-concierge .bc-shell-button {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#securbank-concierge .bc-shell-button svg {
+  width: 24px;
+  height: 24px;
+}
+
+#securbank-concierge .bc-shell-button:hover {
+  background: #edf6f5;
+  color: var(--bc-brand);
+}
+
+#securbank-concierge .bc-shell-button:focus-visible,
+#securbank-concierge .bc-end-dialog button:focus-visible,
+#securbank-concierge .bc-shell-status button:focus-visible {
+  outline: 2px solid var(--bc-brand);
+  outline-offset: 3px;
+}
+
+#securbank-concierge .bc-launcher {
+  position: fixed;
+  z-index: 1000;
+  bottom: 32px;
+  left: 50%;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  width: min(808px, calc(100% - 104px));
+  margin: 0;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  border: 2px solid transparent;
+  border-radius: 32px;
+  background:
+    linear-gradient(var(--bc-brand-dark), var(--bc-brand-dark)) padding-box,
+    linear-gradient(110deg, #70d7d0, var(--bc-brand-highlight), var(--bc-brand)) border-box;
+  color: #fff;
+  box-shadow: 0 6px 24px #063b4033;
+}
+
+#securbank-concierge .bc-launcher:focus-within {
+  box-shadow: 0 0 0 3px #0296a64d, 0 6px 24px #063b4033;
+}
+
+#securbank-concierge .bc-launcher input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+#securbank-concierge .bc-launcher input::placeholder {
+  opacity: 1;
+  color: #e0efef;
+}
+
+#securbank-concierge .bc-launcher .bc-shell-button:hover {
+  background: #ffffff24;
+  color: #fff;
+}
+
+#securbank-concierge .bc-launcher .bc-shell-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+#securbank-concierge .bc-launcher button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#securbank-concierge .bc-floating-launcher {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: none;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bc-brand-dark), var(--bc-brand-dark)) padding-box,
+    linear-gradient(110deg, #70d7d0, var(--bc-brand-highlight), var(--bc-brand)) border-box;
+  color: #fff;
+  box-shadow: 0 4px 24px #0003;
+}
+
+#securbank-concierge .bc-floating-launcher:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+#securbank-concierge[data-minimized="true"] .bc-launcher,
+#securbank-concierge[data-open="true"] .bc-launcher,
+#securbank-concierge[data-open="true"] .bc-floating-launcher {
+  display: none;
+}
+
+#securbank-concierge[data-minimized="true"]:not([data-open="true"]) .bc-floating-launcher {
+  display: flex;
+}
+
+#securbank-concierge dialog {
+  position: fixed;
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #292929;
+  font: inherit;
+  box-shadow: 0 12px 48px #0003;
+}
+
+#securbank-concierge dialog::backdrop {
+  background: #0006;
+}
+
+#securbank-concierge .bc-chat-dialog {
+  inset: auto 0 0;
+  width: min(80vw, 1200px);
+  height: min(80dvh, 800px);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+#securbank-concierge .bc-chat-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#securbank-concierge .bc-shell-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 80px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e6eceb;
+  box-shadow: 0 2px 8px #063b400d;
+}
+
+#securbank-concierge .bc-shell-header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+#securbank-concierge h2 {
+  margin: 0;
+  color: var(--bc-brand);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+#securbank-concierge .bc-shell-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+#securbank-concierge .bc-beta-badge {
+  padding: 2px 6px;
+  border: 1px solid #5b6665;
+  border-radius: 3px;
+  color: #5b6665;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+#securbank-concierge .bc-shell-header p {
+  margin: 4px 0 0;
+  color: #5b6665;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#securbank-concierge .bc-shell-status {
+  padding: 24px;
+  text-align: center;
+}
+
+#securbank-concierge .bc-end-dialog {
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  margin: auto;
+  padding: 24px;
+  border-radius: 16px;
+}
+
+#securbank-concierge .bc-end-dialog p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+#securbank-concierge .bc-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+#brand-concierge-mount.securbank-concierge {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+#brand-concierge-mount .brand-concierge-flex-wrapper,
+#brand-concierge-mount .brand-concierge-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#brand-concierge-mount .brand-concierge-container {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#brand-concierge-mount .brand-concierge-container .chat-interface {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+#brand-concierge-mount .brand-concierge-container .chat-history {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: 0 40px 24px;
+  overflow: visible;
+}
+
+#brand-concierge-mount .chat-history-normal .user-message {
+  max-width: 80%;
+}
+
+#brand-concierge-mount .chat-history-normal .user-message .message-content {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#brand-concierge-mount .concierge-message .message-body-with-icon {
+  gap: 20px;
+}
+
+#brand-concierge-mount .concierge-message .ai-chat-response-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+#brand-concierge-mount .concierge-message .message-content .message-body-with-icon ~ * {
+  margin-left: 46px;
+}
+
+#brand-concierge-mount .brand-concierge-container.initial-state .chat-interface {
+  justify-content: center;
+}
+
+#brand-concierge-mount .brand-concierge-container.initial-state .chat-history {
+  flex: 0;
+  padding: 0;
+}
+
+#brand-concierge-mount .brand-concierge-container .input-section {
+  position: sticky;
+  bottom: 0;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 40px max(16px, env(safe-area-inset-bottom));
+  background: #fff;
+}
+
+#brand-concierge-mount .input-section .submit-button {
+  --button-disabled-background: transparent;
+}
+
+#brand-concierge-mount .scroll-to-bottom {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+}
+
+@media (width <= 768px) {
+  #securbank-concierge .bc-launcher {
+    display: none;
+  }
+
+  #securbank-concierge:not([data-open="true"]) .bc-floating-launcher {
+    display: flex;
+  }
+
+  #securbank-concierge .bc-chat-dialog {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  #securbank-concierge .bc-shell-header {
+    min-height: 72px;
+    padding: 12px 16px;
+  }
+
+  #securbank-concierge h2 {
+    font-size: 18px;
+  }
+
+  #brand-concierge-mount .brand-concierge-container .chat-history,
+  #brand-concierge-mount .brand-concierge-container .input-section {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  #brand-concierge-mount .chat-history-normal .user-message {
+    max-width: 90%;
+  }
+
+  #brand-concierge-mount .concierge-message .message-body-with-icon {
+    gap: 12px;
+  }
+
+  #brand-concierge-mount .concierge-message .message-content .message-body-with-icon ~ * {
+    margin-left: 38px;
+  }
+
+  #brand-concierge-mount .form .wizard-menu-item {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}

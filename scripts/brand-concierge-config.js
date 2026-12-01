@@ -1,7 +1,7 @@
 export function getConciergeConfig(hostname) {
-  const isPreview = ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+  const isAllowedHost = ['localhost', '127.0.0.1', '[::1]', 'www.securbankdemo.com'].includes(hostname)
     || hostname.endsWith('.aem.page') || hostname.endsWith('.hlx.page');
-  if (!isPreview) return null;
+  if (!isAllowedHost) return null;
   return {
     sdkUrl: 'https://cdn1.adoberesources.net/alloy/2.35.1/alloy.min.js',
     clientUrl: 'https://experience-stage.adobe.net/solutions/experience-platform-brand-concierge-web-agent/static-assets/main.js',

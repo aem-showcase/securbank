@@ -11,11 +11,13 @@ export function createAdaptiveFormSubmissionObserver(root, input, callbacks) {
   const finish = (type, message) => {
     if (stopped) return;
     stopped = true;
-    const outcome = document.createElement('p');
+    const outcome = document.createElement('div');
     outcome.setAttribute('role', 'status');
-    outcome.textContent = message;
+    // Authored thank-you messages are HTML; rendered like blocks/form/submit.js does.
+    outcome.innerHTML = message;
     root.replaceChildren(outcome);
-    callbacks.emit(message?.trim() ? { type, transcript: message } : { type });
+    const transcript = outcome.textContent.replace(/\s+/g, ' ').trim();
+    callbacks.emit(transcript ? { type, transcript } : { type });
   };
   const onCancel = () => finish('cancelled', 'Form closed. Any submission already sent may still complete.');
   cancel.addEventListener('click', onCancel);

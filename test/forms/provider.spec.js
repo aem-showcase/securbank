@@ -246,6 +246,29 @@ test('validates, submits once, and reports the native success in the transcript'
   });
 });
 
+test('renders an authored HTML thank-you and reports it as plain text', async ({ page }) => {
+  await page.route('**/native-submit', async (route) => {
+    await route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: {
+        thankYouMessage: '<h4 class="p1">Thank you for your interest!</h4>\n'
+          + '<p class="p1">Open a&nbsp;<a href="/accounts/signup">new account</a> to get started.</p>',
+      },
+    });
+  });
+  await mountProvider(page);
+  await page.locator('#application-name').fill('Ada');
+  await page.getByRole('button', { name: 'Apply' }).click();
+
+  const status = page.getByRole('status');
+  await expect(status.getByRole('heading', { level: 4 })).toHaveText('Thank you for your interest!');
+  await expect(status.getByRole('link', { name: 'new account' })).toBeVisible();
+  expect(await page.evaluate(() => window.events.at(-1))).toEqual({
+    type: 'completed',
+    transcript: 'Thank you for your interest! Open a new account to get started.',
+  });
+});
+
 test('keeps failures retryable and completes after a successful retry', async ({ page }) => {
   let submissions = 0;
   await page.route('**/native-submit', async (route) => {

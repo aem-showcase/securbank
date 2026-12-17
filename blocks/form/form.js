@@ -327,6 +327,7 @@ function isDocumentBasedForm(formDef) {
 async function createFormForAuthoring(formDef) {
   const form = document.createElement('form');
   await generateFormRendition(formDef, form, formDef.id, (container) => {
+    if (Array.isArray(container.items)) return container.items;
     if (container[':itemsOrder'] && container[':items']) {
       return container[':itemsOrder'].map((itemKey) => container[':items'][itemKey]);
     }
@@ -605,12 +606,15 @@ export default async function decorate(block) {
   let form;
   let afbForm;
   if (formDef) {
+    const definition = structuredClone(formDef);
     ({ form, afbForm } = await setupForm(formDef, {
       pathname,
       block,
-      editMode: block.classList.contains('edit-mode'),
+      editMode: block.classList.contains('edit-mode')
+        || new URLSearchParams(window.location.search).has('quick-edit'),
     }));
     container.replaceWith(form);
+    block.dispatchEvent(new CustomEvent('form:rendered', { bubbles: true, detail: { form, definition } }));
   }
   return { form, afbForm };
 }

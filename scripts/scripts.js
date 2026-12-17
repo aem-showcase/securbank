@@ -156,6 +156,9 @@ export function decorateMain(main) {
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
+  if (new URLSearchParams(window.location.search).has('quick-edit')) {
+    await import('../blocks/form/formeditor.js');
+  }
   decorateTemplateAndTheme();
   // await window.hlx.plugins.run('loadEager');
   const main = doc.querySelector('main');

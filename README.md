@@ -99,6 +99,31 @@ allow its modules, styles, data requests, and submission endpoints in the host's
 and the relevant servers' CORS configuration. Relative data URLs resolve against the
 host page, so verify prefill and external options for that deployment.
 
+## DA Form Editor integration
+
+DA Layout pages (`?quick-edit`) load `blocks/form/formeditor.js` before form
+decoration. The adapter is copied from the
+[upstream canvas adapter](https://github.com/adobe-aem-forms/ew-extensions/blob/main/blocks/form/formeditor.js)
+and imports only `scripts/aem.js`, not sidebar tools. Form blocks dispatch
+`form:rendered` with `{ form, definition }`, keeping an authored snapshot separate
+from request context and runtime state. Layout renders without initializing rules;
+Preview and published pages retain their existing rules and submission behavior
+and do not load the adapter or its styles.
+
+For definitions with `items` arrays, the adapter tags rendered fields and editable
+parts, highlights selections, and publishes field clicks without blocking the
+normal click. It also handles detached blocks later swapped into the page.
+Layout rendering preserves both `items` arrays and ordered AEM `:items` maps.
+The external sidebar's parser and the upstream adapter require `items` arrays,
+however: AEM `:items` / `:itemsOrder` content can render while the sidebar reports
+no items. This site integration does not rewrite authored definitions or fix that
+external model-format incompatibility.
+
+Selection transport follows upstream: `BroadcastChannel` is same-origin, with
+DA-parent `postMessage` support. Cross-origin Layout/sidebar selection is not
+guaranteed; the upstream DA relay/design remains a separate limitation. Verify
+end-to-end selection in DA with the sidebar's actual origin before relying on it.
+
 ## Form integration tests
 
 ```sh
